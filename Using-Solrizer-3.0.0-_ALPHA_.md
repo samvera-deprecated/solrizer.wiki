@@ -31,8 +31,38 @@ Solrizer.insert_field(solr_doc, 'pub_date', 'Jan 29th 2013', :dateable)
 
 
 ## Using a custom indexing strategy
+All you have to do is create your own index descriptor:
+```
+solr_doc = {}
+indexer = Solrizer::Descriptor.new(:integer, :indexed, :stored)
+Solrizer.insert_field(solr_doc, 'some_count', 45, indexer)
+{"some_count_isi"=>["45"]}
+```
 
 ## Changing the behavior of a default indexer
+
+Simply override the methods within Solrizer::DefaultDescriptors
+```
+# before
+solr_doc = {}
+Solrizer.insert_field(solr_doc, 'title', 'foobar', :facetable)
+=> {"title_sim"=>["foobar"]}
+
+# redefine facetable:
+module Solrizer
+  module DefaultDescriptors
+    def self.facetable
+      Descriptor.new(:string, :indexed, :stored)
+    end
+  end
+end
+
+# after
+solr_doc = {}
+Solrizer.insert_field(solr_doc, 'title', 'foobar', :facetable)
+=> {"title_ssi"=>["foobar"]}
+```
+
 
 ## Creating your own Indexers
 

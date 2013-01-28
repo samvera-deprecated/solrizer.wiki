@@ -34,12 +34,12 @@ Solrizer.insert_field(solr_doc, 'pub_date', 'Jan 29th 2013', :dateable)
 All you have to do is create your own index descriptor:
 ```
 solr_doc = {}
-indexer = Solrizer::Descriptor.new(:integer, :indexed, :stored)
-Solrizer.insert_field(solr_doc, 'some_count', 45, indexer)
+displearchable = Solrizer::Descriptor.new(:integer, :indexed, :stored)
+Solrizer.insert_field(solr_doc, 'some_count', 45, displearchable)
 {"some_count_isi"=>["45"]}
 ```
 
-## Changing the behavior of a default indexer
+## Changing the behavior of a default descriptor
 
 Simply override the methods within Solrizer::DefaultDescriptors
 ```

@@ -81,3 +81,14 @@ Solrizer.insert_field(solr_doc, 'title', 'foobar', :mapper_one)
 
 ```
 ## Using OM
+Same as it ever was:
+```
+    t.main_title(:index_as=>[:facetable],:path=>"title", :label=>"title") { ... }
+```
+
+But now you may also pass an Descriptor instance if that works for you:
+```
+    indexer = Solrizer::Descriptor.new(:integer, :indexed, :stored)
+    t.main_title(:index_as=>[indexer],:path=>"title", :label=>"title") { ... }
+
+```

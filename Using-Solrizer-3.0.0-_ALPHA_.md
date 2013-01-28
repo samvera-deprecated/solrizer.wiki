@@ -72,14 +72,15 @@ module MyMappers
   end
 end
 
-Solrizer.default_field_mapper.descriptors = [MyMappers]
-
 solr_doc = {}
-Solrizer.insert_field(solr_doc, 'title', 'foobar', :mapper_one)
-# This is broken right now, but ought to work.
-=> {"title_ssi"=>["foobar"]}
 
+Solrizer::FieldMapper.descriptors = [MyMappers]
+=> [MyMappers]
+
+Solrizer.insert_field(solr_doc, 'title', 'foobar', :mapper_one)
+=> {"title_ssi"=>["foobar"]}
 ```
+
 ## Using OM
 Same as it ever was:
 ```

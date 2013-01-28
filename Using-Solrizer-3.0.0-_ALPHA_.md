@@ -65,5 +65,19 @@ Solrizer.insert_field(solr_doc, 'title', 'foobar', :facetable)
 
 
 ## Creating your own Indexers
+```
+module MyMappers
+  def self.mapper_one
+    Solrizer::Descriptor.new(:string, :indexed, :stored)
+  end
+end
 
+Solrizer.default_field_mapper.descriptors = [MyMappers]
+
+solr_doc = {}
+Solrizer.insert_field(solr_doc, 'title', 'foobar', :mapper_one)
+# This is broken right now, but ought to work.
+=> {"title_ssi"=>["foobar"]}
+
+```
 ## Using OM

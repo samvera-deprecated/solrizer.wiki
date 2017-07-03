@@ -6,6 +6,7 @@ More information on the conventions followed for the dynamic solr fields is on t
 
 To examine all of Solrizer's field names, open up a ruby console:
 
+```
 > require 'solrizer'
 => true
 > default_mapper = Solrizer::FieldMapper.new
@@ -24,56 +25,70 @@ To examine all of Solrizer's field names, open up a ruby console:
 => "foo_si"
 > default_mapper.solr_name("foo",:displayable, type: :string)
 => "foo_ssm"
+```
 
 Default indexing strategies
 
+```
 > solr_doc = Hash.new
 > Solrizer.insert_field(solr_doc, 'title', 'whatever', :stored_searchable) 
 => {"title_tesim"=>["whatever"]}
 
 > Solrizer.insert_field(solr_doc, 'pub_date', 'Nov 2012', :sortable, :displayable) 
 => {"pub_date_si"=>"Nov 2012", "pub_date_ssm"=>["Nov 2012"]}
+```
 
 Indexing dates
 
 as a date:
 
+```
 > solr_doc = {}
 > Solrizer.insert_field(solr_doc, 'pub_date', Date.parse('Nov 7th 2012'), :searchable)
 => {"pub_date_dtim"=>["2012-11-07T00:00:00Z"]}
+```
 
 or as a string:
 
+```
 > solr_doc = {}
 > Solrizer.insert_field(solr_doc, 'pub_date', Date.parse('Nov 7th 2012'), :sortable, :displayable)
 => {"pub_date_dti"=>"2012-11-07T00:00:00Z", "pub_date_ssm"=>["2012-11-07"]}
+```
 
 or a string that is stored as a date:
 
+```
 > solr_doc = {}
 > Solrizer.insert_field(solr_doc, 'pub_date', 'Jan 29th 2013', :dateable)
 => {"pub_date_dtsim"=>["2013-01-29T00:00:00Z"]}
+```
 
 Custom indexing strategies
 Create your own index descriptor
 
+```
 > solr_doc = {}
 > displearchable = Solrizer::Descriptor.new(:integer, :indexed, :stored)
 > Solrizer.insert_field(solr_doc, 'some_count', 45, displearchable)
 => {"some_count_isi"=>"45"}
+```
 
 Override the defaults
 
-We can override the default indexing methods within Solrizer::DefaultDescriptors
+We can override the default indexing methods within `Solrizer::DefaultDescriptors`
 
 Here's the default behavior:
 
+```
 > solr_doc = {}
 > Solrizer.insert_field(solr_doc, 'title', 'foobar', :facetable)
 => {"title_sim"=>["foobar"]}
+```
 
-But let's override that by redefining :facetable
+But let's override that by redefining `:facetable`
 
+```ruby
 module Solrizer
   module DefaultDescriptors
     def self.facetable
@@ -81,42 +96,54 @@ module Solrizer
     end
   end
 end
+```
 
-Now, :facetable will return something different:
+Now, `:facetable` will return something different:
 
+```
 > solr_doc = {}
 > Solrizer.insert_field(solr_doc, 'title', 'foobar', :facetable)
 => {"title_ssi"=>"foobar"}
+```
 
 Creating your own indexers
 
+```ruby
 module MyMappers
   def self.mapper_one
     Solrizer::Descriptor.new(:string, :indexed, :stored)
   end
 end
+```
 
 Now, set Solrizer's field mapper to use our new module:
 
+```
 > solr_doc = {}
 > Solrizer::FieldMapper.descriptors = [MyMappers]
 => [MyMappers]
 > Solrizer.insert_field(solr_doc, 'title', 'foobar', :mapper_one)
 => {"title_ssi"=>"foobar"}
+```
 
 Using OM
 
+```ruby
 t.main_title(:index_as=>[:facetable],:path=>"title", :label=>"title") { ... }
+```
 
 But now you may also pass an Descriptor instance if that works for you:
 
+```ruby
 indexer = Solrizer::Descriptor.new(:integer, :indexed, :stored)
 t.main_title(:index_as=>[indexer],:path=>"title", :label=>"title") { ... }
+```
 
 Extractor and Extractor Mixins
 
-Solrizer::Extractor provides utilities for extracting solr fields from objects or inserting solr fields into documents:
+`Solrizer::Extractor` provides utilities for extracting solr fields from objects or inserting solr fields into documents:
 
+```
 > extractor = Solrizer::Extractor.new
 > solr_doc = Hash.new
 > extractor.format_node_value(["foo     ","\n      bar"])
@@ -127,18 +154,21 @@ Solrizer::Extractor provides utilities for extracting solr fields from objects o
 => {"foo"=>["bar", "baz"]}
 > extractor.insert_solr_field_value(solr_doc, "boo","hoo")
 => {"foo"=>["bar", "baz"], "boo"=>"hoo"}
+```
 
 Solrizer provides some default mixins:
 
-Solrizer::HTML::Extractor provides html_to_solr method and Solrizer::XML::Extractor provides xml_to_solr method:
+`Solrizer::HTML::Extractor` provides `html_to_solr` method and `Solrizer::XML::Extractor` provides `xml_to_solr` method:
 
+```
 > Solrizer::XML::Extractor
 > extractor = Solrizer::Extractor.new
 > xml = "<fields><foo>bar</foo><bar>baz</bar></fields>"
 > extractor.xml_to_solr(xml)
 => {:foo_tesim=>"bar", :bar_tesim=>"baz"}
+```
 
-Solrizer::XML::TerminologyBasedSolrizer
+`Solrizer::XML::TerminologyBasedSolrizer`
 
 Another powerful mixin for use with classes that include the OM::XML::Document module is Solrizer::XML::TerminologyBasedSolrizer. The methods provided by this module map provides a robust way of mapping terms and solr fields via om terminologies. A notable example can be found in ActiveFedora::NokogiriDatatstream.
 JMS Listener for Hydra Rails Applications
